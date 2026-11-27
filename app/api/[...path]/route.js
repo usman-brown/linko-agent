@@ -4,7 +4,8 @@ export const runtime='nodejs'; export const dynamic='force-dynamic';
 function api(){
  if(!globalThis.__linkoApi){
   const key=process.env.OLLAMA_API_KEY||'';
-  const dbPath=process.env.DATABASE_PATH||(process.env.VERCEL?'/tmp/linko.sqlite':'./data/linko.sqlite');
+  const rawDb=process.env.DATABASE_PATH||(process.env.VERCEL?'/tmp/linko.sqlite':'./data/linko.sqlite');
+  const dbPath=process.env.VERCEL && !rawDb.startsWith('/tmp') ? '/tmp/linko.sqlite' : rawDb;
   const vercelOrigin=process.env.VERCEL_PROJECT_PRODUCTION_URL?`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`:(process.env.VERCEL_URL?`https://${process.env.VERCEL_URL}`:'http://localhost:3000');
   const origin=process.env.APP_ORIGIN||vercelOrigin;
   globalThis.__linkoApi=createApi(new Store(dbPath),{
@@ -16,5 +17,9 @@ function api(){
  }
  return globalThis.__linkoApi;
 }
-async function handle(req,{params}){try{return await api()(req,(await params).path)}catch(e){console.error('API init failure:',e?.message);return Response.json({error:'Server configuration incomplete. Check APP_ORIGIN, OLLAMA_BASE_URL, OLLAMA_API_KEY, and DATABASE_PATH.'},{status:503})}}
+async function handle(req,{params}){
+ let handler;
+ try{handler=api()}catch(e){console.error('API init failure:',e);return Response.json({error:'Server configuration incomplete: '+(e?.message||'unknown error')+'. On Vercel, use APP_ORIGIN=https://<domain> and DATABASE_PATH=/tmp/linko.sqlite.'},{status:503})}
+ try{return await handler(req,(await params).path)}catch(e){console.error('API failure:',e);return Response.json({error:'Internal server error'},{status:500})}
+}
 export {handle as GET,handle as POST,handle as PATCH,handle as DELETE};
