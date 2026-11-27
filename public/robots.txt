@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /api-docs
+Allow: /api/openapi
+
+# API endpoints (for AI agents/tools with explicit access)
+Allow: /api/
+
+Sitemap: /api/openapi
