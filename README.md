@@ -87,7 +87,26 @@ Create your own email/password (minimum 12 characters); no default account. Open
 
 ## 4. Worldwide web access
 
-The existing `ai.linko.it.com` is the inference API, not the chat UI. For a public UI, deploy the Next.js app to a persistent Linux host with a writable durable volume, or keep your Mac running and create a *separate* Cloudflare tunnel on the Mac. Route a separate hostname such as `chat.linko.it.com` -> HTTP `127.0.0.1:3000` on the machine hosting Next.js. Do not alter `ai.linko.it.com` or the main website records. Set `APP_ORIGIN=https://chat.linko.it.com` **before** restarting the web app. Auth cookies become Secure. Use a Cloudflare named tunnel and restrict access if desired. The Mac must stay online if hosting the UI there. No Vercel serverless deployment with this local SQLite design: use persistent hosting or migrate database/auth/concurrency to managed infrastructure. No claims of free always-on hosting.
+The existing `ai.linko.it.com` is the inference API, not the chat UI. For a public UI, use either a persistent host or Vercel with clear limitations.
+
+### Option A: persistent host (recommended for this SQLite design)
+
+Deploy the Next.js app to a persistent Linux host with a writable durable volume, or keep your Mac running and create a *separate* Cloudflare tunnel on the Mac. Route a separate hostname such as `chat.linko.it.com` -> HTTP `127.0.0.1:3000` on the machine hosting Next.js. Do not alter `ai.linko.it.com` or the main website records. Set `APP_ORIGIN=https://chat.linko.it.com` **before** restarting the web app. Auth cookies become Secure. Use a Cloudflare named tunnel and restrict access if desired. The Mac must stay online if hosting the UI there.
+
+### Option B: Vercel (demo/limited)
+
+This repo includes `vercel.json` and a Vercel `/tmp` SQLite fallback (`DATABASE_PATH` defaults to `/tmp/linko.sqlite` when `VERCEL` is set). This is **not durable production storage**: serverless filesystem data can be lost on cold starts, redeploys, or instance changes. Use it only for demos/testing unless you migrate to managed persistent storage.
+
+1. Import the GitHub repo in Vercel.
+2. Set environment variables:
+   - `APP_ORIGIN=https://<your-vercel-domain>`
+   - `OLLAMA_BASE_URL=https://ai.linko.it.com` (or your gateway URL reachable from Vercel)
+   - `OLLAMA_API_KEY=<rotated gateway key>`
+   - `ALLOWED_MODELS=qwen2.5:0.5b,qwen2.5-coder:1.5b,draftly-fast`
+   - `DATABASE_PATH=/tmp/linko.sqlite` (optional; default on Vercel)
+3. Deploy. After deployment, register the first user via `/api/auth/register` or create an admin through a controlled process; `/tmp` data is ephemeral.
+
+For durable deployment, migrate SQLite/users/sessions/chats/rate limits to managed infrastructure (e.g., Postgres/Redis/object storage) and run with persistent concurrency controls. No claims of free always-on hosting.
 
 ## Features
 
