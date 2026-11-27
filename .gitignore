@@ -32,7 +32,10 @@ yarn-error.log*
 
 # local env files
 .env*.local
-.env
+.env*
+
+# keep example env
+!.env.example
 
 # vercel
 .vercel
@@ -46,3 +49,8 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# project data/logs
+/data/
+*.sqlite*
+*.log
