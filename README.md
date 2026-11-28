@@ -130,7 +130,7 @@ The chat assistant is a server-mediated LLM agent: the browser sends user input 
 - **Context**: Recent chat messages are included in a bounded context window (`contextWindow(..., floor(context*2.5))`). Memory is per-chat recent messages only; no cross-chat semantic memory or external retrieval.
 - **Streaming**: `/api/chat` streams NDJSON deltas and persists the completed assistant reply only after a finished response. User messages are persisted before inference.
 - **Tool-like command**: Messages starting with `/calc ` are evaluated by a bounded arithmetic parser (`+ - * / ()`, numbers). No arbitrary JavaScript/eval.
-- **Safety limits**: No shell execution, web browsing, file system access, or autonomous external actions. Requests are authenticated, origin-checked, rate-limited, model-allowlisted, and size/time bounded (180s generation timeout, 16KB input, 64KB streamed answer cap, one active generation globally).
+- **Safety limits**: No shell execution, web browsing, file system access, or autonomous external actions. Requests are authenticated, origin-checked, rate-limited, model-allowlisted, and size/time bounded (4000s generation timeout, 16KB input, 200000-character streamed answer cap, one active generation globally).
 
 ### API contract
 
@@ -166,7 +166,7 @@ or
 
 ## Security and limits
 
-Passwords use salted scrypt; sessions use random tokens stored as hashes and HttpOnly SameSite cookies. Mutating requests check exact origin. Per-user chat ownership and admin checks happen on the server. Gateway key is timing-safe compared, endpoints/model allowlisted, body sizes bounded, no arbitrary tool execution, one inference at a time, 180s timeout, model context capped at 4096 and output at 512 tokens, no automatic retry of generation. Use a single web process and a single gateway; limits are process-local. Public AI key holders can call the gateway independently, so do not share the key broadly. Login limit is global, so add Cloudflare WAF/rate limiting or Access for public internet use. No MFA, password reset email, OAuth, encryption at rest, distributed rate limits, full audit or compliance review. Chats are stored on disk in plaintext; restrict filesystem and backups. No user-facing request for arbitrary shell access.
+Passwords use salted scrypt; sessions use random tokens stored as hashes and HttpOnly SameSite cookies. Mutating requests check exact origin. Per-user chat ownership and admin checks happen on the server. Gateway key is timing-safe compared, endpoints/model allowlisted, body sizes bounded, no arbitrary tool execution, one inference at a time, 4000s timeout, model context capped at 4096 and output at 512 tokens, no automatic retry of generation. Use a single web process and a single gateway; limits are process-local. Public AI key holders can call the gateway independently, so do not share the key broadly. Login limit is global, so add Cloudflare WAF/rate limiting or Access for public internet use. No MFA, password reset email, OAuth, encryption at rest, distributed rate limits, full audit or compliance review. Chats are stored on disk in plaintext; restrict filesystem and backups. No user-facing request for arbitrary shell access.
 
 ## Performance tuning
 
